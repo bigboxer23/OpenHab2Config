@@ -127,7 +127,7 @@ end
 rule "Shades Open For Moon"
 when
     Time cron "0 00 09 ? * SUN,SAT *" or
-     Time cron "0 10 07 ? * MON,TUE,WED,THU,FRI *"
+     Time cron "0 20 07 ? * MON,TUE,WED,THU,FRI *"
 then
     val nowTime  = now
     val nextFull = new DateTime(FullMoonTime.state.toString)

@@ -1,4 +1,5 @@
 val aName = "Home Office"
+var Timer sunsetBedsideTimer = null
 
 rule "Home Office On"
 when
@@ -21,6 +22,33 @@ then
 	logWarn("Bigboxer23", aName + " Off")
 	MasterBedroomOverhead.sendCommand(0)
 	MasterBedroomCornerLamp.sendCommand(0)
+	MattsBedside.sendCommand(0)
+end
+
+rule "Home Office Sunset Bedside Schedule"
+when
+	Time cron "0 05 9 ? * MON,TUE,WED,THU,FRI *" or
+	System started
+then
+	sunsetBedsideTimer?.cancel
+	sunsetBedsideTimer = null
+	if (now.getDayOfWeek < 6 && vSunset_Time.state != NULL && vSunset_Time.state != UNDEF)
+	{
+		val aTriggerTime = new DateTime(vSunset_Time.state.toString).minusHours(1)
+		val aCutoff = now.withTimeAtStartOfDay.plusHours(17)
+		logWarn("Bigboxer23", aName + " Sunset Bedside Schedule " + aTriggerTime)
+		if (aTriggerTime.isAfter(now) && aTriggerTime.isBefore(aCutoff))
+		{
+			sunsetBedsideTimer = createTimer(aTriggerTime, [|
+				logWarn("Bigboxer23", aName + " Sunset Bedside On " + VacationMode.state + " " + IsPTO.state)
+				if (VacationMode.state != ON && IsPTO.state != ON)
+				{
+					MattsBedside.sendCommand(100)
+				}
+				sunsetBedsideTimer = null
+			])
+		}
+	}
 end
 
 rule "Home Office Cool Down 66"
