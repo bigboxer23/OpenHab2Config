@@ -1,6 +1,7 @@
 import java.net.HttpURLConnection
 import java.net.URL
 import java.io.DataOutputStream
+import org.eclipse.smarthome.core.types.State
 
 // Mirror openHAB's VacationMode / IsPTO switches to Home Assistant input_booleans
 val haSetBoolean = [ String entityId, State state |

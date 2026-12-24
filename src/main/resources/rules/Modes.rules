@@ -1,0 +1,22 @@
+// VacationMode and IsPTO are mutually exclusive: turning one on turns the other off.
+// Both may be off. Home Assistant picks up the resulting changes via HomeAssistantModes.rules.
+
+rule "Vacation Mode On turns PTO Off"
+when
+    Item VacationMode changed to ON
+then
+    if (IsPTO.state != OFF) {
+        logWarn("Bigboxer23", "Vacation Mode on, turning PTO off")
+        IsPTO.sendCommand(OFF)
+    }
+end
+
+rule "PTO On turns Vacation Mode Off"
+when
+    Item IsPTO changed to ON
+then
+    if (VacationMode.state != OFF) {
+        logWarn("Bigboxer23", "PTO on, turning Vacation Mode off")
+        VacationMode.sendCommand(OFF)
+    }
+end
