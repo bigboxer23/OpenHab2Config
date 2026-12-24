@@ -1,0 +1,44 @@
+import java.net.HttpURLConnection
+import java.net.URL
+import java.io.DataOutputStream
+
+// Mirror openHAB's VacationMode / IsPTO switches to Home Assistant input_booleans
+val haSetBoolean = [ String entityId, State state |
+    val String service = if (state == ON) "turn_on" else "turn_off"
+    try {
+        val HttpURLConnection conn = new URL(HA_BASE.label + "/api/services/input_boolean/" + service).openConnection() as HttpURLConnection
+        conn.setRequestMethod("POST")
+        conn.setRequestProperty("Authorization", HA_TOKEN.label)
+        conn.setRequestProperty("Content-Type", "application/json")
+        conn.setDoOutput(true)
+        conn.setConnectTimeout(5000)
+        conn.setReadTimeout(5000)
+        val DataOutputStream dos = new DataOutputStream(conn.getOutputStream())
+        dos.writeBytes('{"entity_id": "' + entityId + '"}')
+        dos.flush()
+        dos.close()
+        logWarn("Bigboxer23", "HA " + entityId + " " + service + " -> " + conn.getResponseCode())
+        conn.disconnect()
+    } catch (Throwable t) {
+        logError("Bigboxer23", "HA " + entityId + " " + service + " failed: " + t.toString())
+    }
+    true
+]
+
+rule "Sync Vacation Mode to Home Assistant"
+when
+    Item VacationMode received update
+then
+    if (VacationMode.state == ON || VacationMode.state == OFF) {
+        haSetBoolean.apply("input_boolean.vacation_mode", VacationMode.state)
+    }
+end
+
+rule "Sync PTO to Home Assistant"
+when
+    Item IsPTO received update
+then
+    if (IsPTO.state == ON || IsPTO.state == OFF) {
+        haSetBoolean.apply("input_boolean.pto_mode", IsPTO.state)
+    }
+end

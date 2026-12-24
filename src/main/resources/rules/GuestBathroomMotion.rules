@@ -35,3 +35,18 @@ then
         logWarn("Bigboxer23", "Guest Bathroom Motion is ON, not shutting off lights")
     }
 end
+
+rule "Guest Bathroom Manual On"
+when
+    Item GuestFan changed from OFF to ON or
+    Item GuestBathroomAccent changed or
+    Item GuestBathroomOverhead changed
+then
+    if (triggeringItem.name != "GuestFan" && previousState != 0 && previousState != OFF) {
+        return;
+    }
+    if (GuestBathroomMotionSensor.state != ON) {
+        logWarn("Bigboxer23", "Guest Bathroom " + triggeringItem.name + " turned on without motion, setting timer")
+        GuestBathroomMotionTimer.sendCommand(ON)
+    }
+end

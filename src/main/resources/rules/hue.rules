@@ -8,8 +8,6 @@ import java.io.PrintWriter
 import java.util.Map
 import org.eclipse.smarthome.core.library.types.HSBType
 
-val String HA_BASE = "http://192.168.0.57:8123"
-
 val Map<String, String> hueDimmerEntities = newHashMap(
     "BarLamp" -> "light.house_bar_lamp_2",
     "GarageCenterLightHue" -> "light.house_garage_center_1",
@@ -53,15 +51,15 @@ then
     var String body
 
     if (receivedCommand == ON) {
-        urlStr = HA_BASE + "/api/services/light/turn_on"
+        urlStr = HA_BASE.label + "/api/services/light/turn_on"
         body = '{"entity_id": "' + entityId + '"}'
     } else if (receivedCommand == OFF) {
-        urlStr = HA_BASE + "/api/services/light/turn_off"
+        urlStr = HA_BASE.label + "/api/services/light/turn_off"
         body = '{"entity_id": "' + entityId + '"}'
     } else if (receivedCommand instanceof Number) {
         val int pct = (receivedCommand as Number).intValue()
         val int brightness255 = Math.round((pct / 100.0) * 255) as int
-        urlStr = HA_BASE + "/api/services/light/turn_on"
+        urlStr = HA_BASE.label + "/api/services/light/turn_on"
         body = '{"entity_id": "' + entityId + '", "brightness": ' + brightness255 + '}'
     } else {
         return
@@ -102,11 +100,11 @@ then
         return
     }
 
-    var String urlStr = HA_BASE + "/api/services/light/turn_on"
+    var String urlStr = HA_BASE.label + "/api/services/light/turn_on"
     var String body
 
     if (receivedCommand == OFF) {
-        urlStr = HA_BASE + "/api/services/light/turn_off"
+        urlStr = HA_BASE.label + "/api/services/light/turn_off"
         body = '{"entity_id": "' + entityId + '"}'
     } else if (receivedCommand instanceof HSBType) {
         val HSBType hsb = receivedCommand as HSBType
@@ -156,7 +154,7 @@ then
         val String itemName = entry.key
         val String entityId = entry.value
         try {
-            val URL url = new URL(HA_BASE + "/api/states/" + entityId)
+            val URL url = new URL(HA_BASE.label + "/api/states/" + entityId)
             val HttpURLConnection conn = url.openConnection() as HttpURLConnection
             conn.setRequestMethod("GET")
             conn.setRequestProperty("Authorization", HA_TOKEN.label)
@@ -198,7 +196,7 @@ then
         val String itemName = entry.key
         val String entityId = entry.value
         try {
-            val URL url = new URL(HA_BASE + "/api/states/" + entityId)
+            val URL url = new URL(HA_BASE.label + "/api/states/" + entityId)
             val HttpURLConnection conn = url.openConnection() as HttpURLConnection
             conn.setRequestMethod("GET")
             conn.setRequestProperty("Authorization", HA_TOKEN.label)
